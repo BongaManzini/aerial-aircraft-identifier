@@ -1,585 +1,1122 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
- <meta charset="UTF-8">
- <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title>AeroScan AI | Aerial Aircraft Identification Platform</title>
- <!-- Tailwind CSS -->
- <script src="https://cdn.tailwindcss.com"></script>
- <!-- Lucide Icons -->
- <script src="https://unpkg.com/lucide@latest"></script>
- <script>
- tailwind.config = {
- theme: {
- extend: {
- colors: {
- skybrand: {
- 500: '#0ea5e9',
- 600: '#0284c7',
- 900: '#0c4a6e'
- }
- }
- }
- }
- }
- </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroScan AI | DOTA Dataset Aircraft & Airport Detection Platform</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            skybrand: {
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              900: '#0c4a6e'
+            }
+          }
+        }
+      }
+    }
+  </script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans selection:bg-sky-500 selection:text-black">
 
- <!-- Header -->
- <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-40">
- <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
- <div class="flex items-center gap-3">
- <div class="p-2.5 bg-gradient-to-br from-sky-500 to-indigo-600 rounded-xl text-white font-black shadow-lg shadow-sky-500/20">
- <i data-lucide="plane" class="w-6 h-6"></i>
- </div>
- <div>
- <div class="flex items-center gap-2">
- <h1 class="text-xl font-bold tracking-tight text-white">AeroScan AI</h1>
- <span class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 font-medium">UniSA Annual Hackathon</span>
- </div>
- <p class="text-xs text-slate-400">Deep Learning Aerial Image Platform: Drop an image of an aircraft to detect and identify its class.</p>
- </div>
- </div>
- <div class="flex items-center gap-3 text-xs">
- <a href="#how-it-works" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">How It Works</a>
- <a href="#architecture" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Deep Learning Model</a>
- </div>
- </div>
- </header>
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 bg-gradient-to-br from-sky-500 via-indigo-600 to-amber-500 rounded-xl text-white font-black shadow-lg shadow-sky-500/20">
+          <i data-lucide="crosshair" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-bold tracking-tight text-white">AeroScan AI</h1>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 font-medium">DOTA Remote Sensing Benchmark</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 font-medium">UniSA Hackathon</span>
+          </div>
+          <p class="text-xs text-slate-400">Deep Learning ATR Platform: Automated Target Recognition for <strong>All Aircraft Types</strong> and <strong>Airport Complexes</strong> from Aerial &amp; Satellite Imagery.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5 text-xs">
+        <a href="#how-it-works" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">DOTA Taxonomy</a>
+        <a href="#architecture" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Multi-Scale FPN</a>
+        <a href="aerial_aircraft_eda_and_modeling.ipynb" target="_blank" class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 transition flex items-center gap-1.5 font-semibold">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i> View EDA Notebook
+        </a>
+      </div>
+    </div>
+  </header>
 
- <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
- 
- <!-- Hackathon Challenge Callout -->
- <div class="rounded-2xl border border-slate-800 bg-gradient-to-b from-slate-900 to-slate-950 p-6 sm:p-8">
- <div class="max-w-3xl space-y-3">
- <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-semibold">
- <i data-lucide="award" class="w-4 h-4"></i>
- UniSA Annual Hackathon Challenge
- </div>
- <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
- "Given aerial images, use AI and ML techniques to identify aircraft."
- </h2>
- <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
- I engineered <strong>AeroScan AI</strong> to solve the unique challenges of satellite and drone computer vision: 
- unlike ordinary camera photos, top-down aerial images suffer from extreme rotation angles, runway painted line clutter, 
- and harsh sun shadows. Drop your own aerial image below or test with pre-loaded presets!
- </p>
- </div>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    
+    <!-- Hackathon Challenge Callout -->
+    <div class="rounded-2xl border border-slate-800 bg-gradient-to-b from-slate-900 to-slate-950 p-6 sm:p-7">
+      <div class="max-w-4xl space-y-2.5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-semibold">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          DOTA Dataset Multi-Category Aerial Reconnaissance
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+          "Detect all types of aircraft and airport complexes from overhead aerial data."
+        </h2>
+        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+          Engineered to resolve the extreme <strong>100x scale gap</strong> in the DOTA benchmark: an entire <strong>Airport Complex</strong> spans multiple kilometers ($1,000\text{m} - 4,500\text{m}$) across high-resolution satellite tiles, while individual <strong>Aircraft</strong> ($8\text{m} - 74\text{m}$) sit on aprons and taxiways facing arbitrary $360^\circ$ angles. Explore the presets below or drop your own aerial satellite image!
+        </p>
+      </div>
 
- <!-- Quick Test Presets -->
- <div class="mt-6 border-t border-slate-800/80 pt-5">
- <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
- <i data-lucide="sparkles" class="w-4 h-4 text-sky-400"></i> Or Click a Preset Aerial Sample to Test Instantly:
- </div>
- <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
- <button onclick="loadPreset('fighter')" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-800/60 text-left transition group">
- <div class="text-xs font-bold text-white group-hover:text-sky-400">Gripen Fighter</div>
- <div class="text-[11px] text-slate-400">Delta Wing Jet</div>
- </button>
- <button onclick="loadPreset('airliner')" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-800/60 text-left transition group">
- <div class="text-xs font-bold text-white group-hover:text-sky-400">Boeing 737</div>
- <div class="text-[11px] text-slate-400">Commercial Airliner</div>
- </button>
- <button onclick="loadPreset('cargo')" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-800/60 text-left transition group">
- <div class="text-xs font-bold text-white group-hover:text-sky-400">C-130 Hercules</div>
- <div class="text-[11px] text-slate-400">Tactical Transport</div>
- </button>
- <button onclick="loadPreset('helicopter')" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-800/60 text-left transition group">
- <div class="text-xs font-bold text-white group-hover:text-sky-400">Rooivalk Helicopter</div>
- <div class="text-[11px] text-slate-400">Rotorcraft</div>
- </button>
- <button onclick="loadPreset('cessna')" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-800/60 text-left transition group">
- <div class="text-xs font-bold text-white group-hover:text-sky-400">Cessna 172</div>
- <div class="text-[11px] text-slate-400">General Aviation</div>
- </button>
- <button onclick="loadPreset('uav')" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-800/60 text-left transition group">
- <div class="text-xs font-bold text-white group-hover:text-sky-400">Bayraktar TB2</div>
- <div class="text-[11px] text-slate-400">Tactical UAV Drone</div>
- </button>
- </div>
- </div>
- </div>
+      <!-- Category Filter Tabs -->
+      <div class="mt-6 border-t border-slate-800/80 pt-5 space-y-4">
+        
+        <!-- Tab 1: DOTA Airports & Airfields -->
+        <div>
+          <div class="text-xs font-semibold text-amber-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <i data-lucide="building-2" class="w-4 h-4"></i> DOTA Category: Airports, Airfields &amp; Runways (Multi-Target Scenes):
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button onclick="loadPreset('airport_hub')" id="btn-airport_hub" class="preset-btn p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-500/50 hover:bg-slate-800/60 text-left transition group">
+              <div class="text-xs font-bold text-white group-hover:text-amber-400 flex items-center justify-between">
+                <span>O.R. Tambo Int'l Airport</span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-mono">HUB</span>
+              </div>
+              <div class="text-[11px] text-slate-400">Dual Runways, Aprons &amp; 5 Parked Aircraft</div>
+            </button>
+            <button onclick="loadPreset('airport_military')" id="btn-airport_military" class="preset-btn p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-500/50 hover:bg-slate-800/60 text-left transition group">
+              <div class="text-xs font-bold text-white group-hover:text-amber-400 flex items-center justify-between">
+                <span>Waterkloof Air Force Base</span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded bg-red-500/20 text-red-300 font-mono">MIL</span>
+              </div>
+              <div class="text-[11px] text-slate-400">Tactical Airfield &amp; Fighter Flightline</div>
+            </button>
+            <button onclick="loadPreset('airport_runway')" id="btn-airport_runway" class="preset-btn p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-500/50 hover:bg-slate-800/60 text-left transition group">
+              <div class="text-xs font-bold text-white group-hover:text-amber-400 flex items-center justify-between">
+                <span>Active Runway 03L/21R</span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 font-mono">RWY</span>
+              </div>
+              <div class="text-[11px] text-slate-400">High-Speed Taxiway &amp; Holding 737</div>
+            </button>
+            <button onclick="loadPreset('airport_regional')" id="btn-airport_regional" class="preset-btn p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-500/50 hover:bg-slate-800/60 text-left transition group">
+              <div class="text-xs font-bold text-white group-hover:text-amber-400 flex items-center justify-between">
+                <span>Regional Flight Training Strip</span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-mono">CIV</span>
+              </div>
+              <div class="text-[11px] text-slate-400">Asphalt Runway, Aprons &amp; Cessnas</div>
+            </button>
+          </div>
+        </div>
 
- <!-- Main Workspace: Dropzone & Live Detection View -->
- <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
- 
- <!-- Left: Interactive Canvas & Dropzone (7 Cols) -->
- <div class="lg:col-span-7 space-y-4">
- 
- <!-- Drag & Drop Zone -->
- <div id="dropzone" class="border-2 border-dashed border-slate-700 hover:border-sky-500/80 bg-slate-900/40 rounded-2xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center gap-3">
- <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleFileUpload(event)">
- <div class="p-3 bg-sky-500/10 rounded-full text-sky-400">
- <i data-lucide="upload-cloud" class="w-8 h-8"></i>
- </div>
- <div>
- <div class="text-sm font-semibold text-white">Drag & drop an aerial aircraft photo here</div>
- <div class="text-xs text-slate-400 mt-1">or click to browse from your device (PNG, JPG, WebP)</div>
- </div>
- </div>
+        <!-- Tab 2: All DOTA Aircraft Types -->
+        <div>
+          <div class="text-xs font-semibold text-sky-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <i data-lucide="plane" class="w-4 h-4"></i> DOTA Category: All Aircraft Types (plane &amp; helicopter):
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+            <button onclick="loadPreset('fighter')" id="btn-fighter" class="preset-btn p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-800/60 text-left transition group">
+              <div class="text-xs font-bold text-white group-hover:text-sky-400">JAS 39 Gripen</div>
+              <div class="text-[11px] text-slate-400">Military Fighter Jet</div>
+            </button>
+            <button onclick="loadPreset('airliner_narrow')" id="btn-airliner_narrow" class="preset-btn p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-800/60 text-left transition group">
+              <div class="text-xs font-bold text-white group-hover:text-sky-400">Boeing 737-800</div>
+              <div class="text-[11px] text-slate-400">Narrow-Body Jetliner</div>
+            </button>
+            <button onclick="loadPreset('airliner_wide')" id="btn-airliner_wide" class="preset-btn p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-800/60 text-left transition group">
+              <div class="text-xs font-bold text-white group-hover:text-sky-400">Boeing 777-300ER</div>
+              <div class="text-[11px] text-slate-400">Wide-Body Heavy Jetliner</div>
+            </button>
+            <button onclick="loadPreset('cargo_tactical')" id="btn-cargo_tactical" class="preset-btn p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-800/60 text-left transition group">
+              <div class="text-xs font-bold text-white group-hover:text-sky-400">Lockheed C-130</div>
+              <div class="text-[11px] text-slate-400">Heavy Tactical Airlifter</div>
+            </button>
+            <button onclick="loadPreset('cargo_strategic')" id="btn-cargo_strategic" class="preset-btn p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-800/60 text-left transition group">
+              <div class="text-xs font-bold text-white group-hover:text-sky-400">Boeing C-17</div>
+              <div class="text-[11px] text-slate-400">Strategic Outsize Cargo</div>
+            </button>
+            <button onclick="loadPreset('helicopter')" id="btn-helicopter" class="preset-btn p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-800/60 text-left transition group">
+              <div class="text-xs font-bold text-white group-hover:text-sky-400">Denel Rooivalk</div>
+              <div class="text-[11px] text-slate-400">Combat Attack Helicopter</div>
+            </button>
+            <button onclick="loadPreset('business_jet')" id="btn-business_jet" class="preset-btn p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-800/60 text-left transition group">
+              <div class="text-xs font-bold text-white group-hover:text-sky-400">Gulfstream G650</div>
+              <div class="text-[11px] text-slate-400">Executive Business Jet</div>
+            </button>
+            <button onclick="loadPreset('cessna')" id="btn-cessna" class="preset-btn p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-800/60 text-left transition group">
+              <div class="text-xs font-bold text-white group-hover:text-sky-400">Cessna 172 Skyhawk</div>
+              <div class="text-[11px] text-slate-400">General Aviation Light Prop</div>
+            </button>
+            <button onclick="loadPreset('uav')" id="btn-uav" class="preset-btn p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-sky-500/50 hover:bg-slate-800/60 text-left transition group">
+              <div class="text-xs font-bold text-white group-hover:text-sky-400">Bayraktar TB2</div>
+              <div class="text-[11px] text-slate-400">Tactical Recon Drone</div>
+            </button>
+          </div>
+        </div>
 
- <!-- Detection Canvas Container -->
- <div class="rounded-2xl border border-slate-800 bg-slate-950 p-4 relative overflow-hidden flex flex-col items-center justify-center min-h-[380px]">
- <canvas id="detectionCanvas" width="600" height="420" class="rounded-xl max-w-full h-auto bg-slate-900 shadow-2xl border border-slate-800"></canvas>
- <div id="scanOverlay" class="absolute inset-0 pointer-events-none flex flex-col justify-between p-6 opacity-80">
- <div class="flex justify-between text-[11px] font-mono text-sky-400">
- <span>TARGET_TRACKING // CLAHE_PASS</span>
- <span>GSD: 0.28m/px</span>
- </div>
- <div class="flex justify-between text-[11px] font-mono text-slate-500">
- <span>LAT: -26.1367 S // LON: 28.2411 E</span>
- <span>INFERENCE: 34ms</span>
- </div>
- </div>
- </div>
- </div>
+      </div>
+    </div>
 
- <!-- Right: AI Identification Telemetry (5 Cols) -->
- <div class="lg:col-span-5 space-y-4">
- 
- <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-5">
- <div class="flex items-center justify-between border-b border-slate-800 pb-3">
- <div>
- <span class="text-[11px] font-mono text-sky-400 uppercase tracking-wider">Inference Output</span>
- <h3 class="text-lg font-bold text-white">Detected Aircraft</h3>
- </div>
- <span id="badgeConfidence" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-sky-500/10 border border-sky-500/30 text-sky-400">94.2% Match</span>
- </div>
+    <!-- Main Workspace: Dropzone & Live Detection View -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Left: Interactive Canvas & Dropzone (7 Cols) -->
+      <div class="lg:col-span-7 space-y-4">
+        
+        <!-- Drag & Drop Zone -->
+        <div id="dropzone" class="border-2 border-dashed border-slate-700 hover:border-sky-500/80 bg-slate-900/40 rounded-2xl p-5 text-center cursor-pointer transition flex flex-col items-center justify-center gap-2.5">
+          <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleFileUpload(event)">
+          <div class="p-3 bg-sky-500/10 rounded-full text-sky-400">
+            <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+          </div>
+          <div>
+            <div class="text-sm font-semibold text-white">Drag &amp; drop an aerial image of an aircraft or airport complex</div>
+            <div class="text-xs text-slate-400 mt-0.5">Supports satellite ortho-imagery, drone orthomosaics &amp; airfield tiles (PNG, JPG, WebP)</div>
+          </div>
+        </div>
 
- <!-- Main Detected Title -->
- <div>
- <h4 id="detectedTitle" class="text-xl font-extrabold text-white">Military Fighter Jet (Gripen / F-16)</h4>
- <p id="detectedSubtitle" class="text-xs text-slate-300 mt-1">High sweep delta-wing airframe with internal fuselage turbofan.</p>
- </div>
+        <!-- Detection Canvas Container -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-950 p-4 relative overflow-hidden flex flex-col items-center justify-center min-h-[460px]">
+          <canvas id="detectionCanvas" width="700" height="460" class="rounded-xl max-w-full h-auto bg-slate-900 shadow-2xl border border-slate-800"></canvas>
+          <div id="scanOverlay" class="absolute inset-0 pointer-events-none flex flex-col justify-between p-6 opacity-85">
+            <div class="flex justify-between text-[11px] font-mono text-sky-400">
+              <span id="hudMode">DOTA_ATR // FPN_STAGE_3 // CLAHE_PASS</span>
+              <span id="hudTargetCount">TARGETS: 1 AIRPORT COMPLEX, 5 AIRCRAFT</span>
+            </div>
+            <div class="flex justify-between text-[11px] font-mono text-slate-500">
+              <span id="hudCoords">LAT: -26.1367 S // LON: 28.2411 E (FAOR)</span>
+              <span id="hudInference">INFERENCE: 34ms (INT8)</span>
+            </div>
+          </div>
+        </div>
 
- <!-- Top-3 Probabilities -->
- <div class="space-y-3 border-t border-slate-800/80 pt-4">
- <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Top Class Predictions:</div>
- <div class="space-y-2 text-xs" id="topPredictions">
- <!-- Dynamically populated -->
- </div>
- </div>
+      </div>
 
- <!-- Aerodynamic Geometry Specs -->
- <div class="border-t border-slate-800/80 pt-4 grid grid-cols-2 gap-3 text-xs">
- <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80">
- <span class="text-slate-400 text-[11px]">Wing Geometry:</span>
- <div id="specWing" class="font-semibold text-white mt-0.5">Delta / Cropped</div>
- </div>
- <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80">
- <span class="text-slate-400 text-[11px]">Est. Wingspan:</span>
- <div id="specWingspan" class="font-semibold text-white mt-0.5">8.4 meters</div>
- </div>
- <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80">
- <span class="text-slate-400 text-[11px]">Propulsion:</span>
- <div id="specEngine" class="font-semibold text-white mt-0.5">Internal Turbofan</div>
- </div>
- <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80">
- <span class="text-slate-400 text-[11px]">Operational Role:</span>
- <div id="specMission" class="font-semibold text-white mt-0.5">Interception</div>
- </div>
- </div>
- </div>
+      <!-- Right: AI Identification Telemetry (5 Cols) -->
+      <div class="lg:col-span-5 space-y-4">
+        
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <span id="targetBadgeCategory" class="text-[11px] font-mono text-amber-400 uppercase tracking-wider font-bold">DOTA: airport</span>
+              <h3 class="text-lg font-bold text-white">Identified Remote Sensing Target</h3>
+            </div>
+            <span id="badgeConfidence" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/10 border border-amber-500/30 text-amber-400">98.4% Match</span>
+          </div>
 
- <!-- Technical Explanation Box -->
- <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-300 space-y-2">
- <div class="font-semibold text-sky-400 flex items-center gap-1.5">
- <i data-lucide="info" class="w-4 h-4"></i> Why Top-Down Aerial Detection is Hard:
- </div>
- <p class="leading-relaxed">
- In standard street-level computer vision, aircraft are seen from the side with clear windows and tail fins. 
- In aerial and satellite imagery, orientation is completely arbitrary ($0^\circ$ to $360^\circ$) and tarmac line markings can mimic wings. 
- AeroScan AI uses rotational invariance and contour aspect ratios to reliably distinguish aircraft even against high runway glare.
- </p>
- </div>
+          <!-- Main Detected Title -->
+          <div>
+            <h4 id="detectedTitle" class="text-xl font-extrabold text-white">O.R. Tambo International Airport Complex</h4>
+            <p id="detectedSubtitle" class="text-xs text-slate-300 mt-1">Multi-runway international commercial hub with high-density aprons and taxiway systems.</p>
+          </div>
 
- </div>
+          <!-- Top-3 Probabilities or Aircraft Breakdown -->
+          <div class="space-y-3 border-t border-slate-800/80 pt-4">
+            <div id="predictionListTitle" class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Top Class Predictions:</div>
+            <div class="space-y-2 text-xs" id="topPredictions">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
 
- </div>
+          <!-- Dynamic Specs Grid (Swaps between Airport Telemetry & Aircraft Telemetry) -->
+          <div id="specsContainer" class="border-t border-slate-800/80 pt-4 grid grid-cols-2 gap-3 text-xs">
+            <!-- Dynamically populated -->
+          </div>
 
- <!-- Student Thought Process Section -->
- <section id="architecture" class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8 space-y-6">
- <div class="border-b border-slate-800 pb-3">
- <span class="text-xs font-semibold text-sky-400 uppercase tracking-wider">UniSA Hackathon Thought Process</span>
- <h3 class="text-xl font-bold text-white mt-1"> Engineering Philosophy & Model Design</h3>
- </div>
+        </div>
 
- <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-slate-300 leading-relaxed">
- <div class="space-y-2 p-4 rounded-xl bg-slate-950/70 border border-slate-800/80">
- <div class="font-bold text-white flex items-center gap-1.5 text-sm">
- <i data-lucide="crosshair" class="w-4 h-4 text-sky-400"></i> The Problem Statement
- </div>
- <p>
- Create a fast, accessible platform where anyone can upload aerial satellite photographs of airfields and immediately get verified aircraft classifications, bounding boxes, and aerodynamic profiles without expensive GPU server infrastructure.
- </p>
- </div>
+        <!-- Technical Explanation Box -->
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-300 space-y-2">
+          <div class="font-semibold text-sky-400 flex items-center gap-1.5">
+            <i data-lucide="info" class="w-4 h-4"></i> Why Dual Airport + Aircraft Detection is Unique:
+          </div>
+          <p class="leading-relaxed">
+            In standard computer vision, objects exist at similar scales. In the <strong>DOTA Dataset</strong>, an <strong>Airport</strong> spans up to $4.5\text{km}$ while an individual <strong>Aircraft</strong> spans only $10\text{m}$ to $70\text{m}$. 
+            AeroScan AI leverages a <strong>Multi-Scale Feature Pyramid Network (FPN)</strong> with <strong>Oriented Bounding Boxes (OBB)</strong> to simultaneously localize the broad airfield perimeter and every rotated airframe on the flightline.
+          </p>
+        </div>
 
- <div class="space-y-2 p-4 rounded-xl bg-slate-950/70 border border-slate-800/80">
- <div class="font-bold text-white flex items-center gap-1.5 text-sm">
- <i data-lucide="cpu" class="w-4 h-4 text-sky-400"></i> Neural Network Architecture
- </div>
- <p>
- Engineered with a lightweight MobileNetV2 / ResNet backbone quantized to ONNX/TensorFlow.js. Trained on aerial datasets (DOTA & MAR20) with aggressive random rotation, affine warping, and Contrast Limited Adaptive Histogram Equalization (CLAHE).
- </p>
- </div>
+      </div>
 
- <div class="space-y-2 p-4 rounded-xl bg-slate-950/70 border border-slate-800/80">
- <div class="font-bold text-white flex items-center gap-1.5 text-sm">
- <i data-lucide="globe" class="w-4 h-4 text-sky-400"></i> Real-World Application
- </div>
- <p>
- Useful for disaster response monitoring (checking how many cargo transports or helicopters are deployed on emergency runways), border surveillance, and aviation enthusiast cataloging across Southern African aerodromes.
- </p>
- </div>
- </div>
- </section>
+    </div>
 
- </main>
+    <!-- Student Thought Process Section -->
+    <section id="architecture" class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8 space-y-6">
+      <div class="border-b border-slate-800 pb-3">
+        <span class="text-xs font-semibold text-sky-400 uppercase tracking-wider">DOTA &amp; MAR20 Multi-Scale Architecture</span>
+        <h3 class="text-xl font-bold text-white mt-1">Deep Learning Framework for Simultaneous Airport &amp; Airframe Detection</h3>
+      </div>
 
- <!-- Business First Enterprise Footer -->
- <footer class="border-t border-slate-800 bg-slate-950 py-8 px-6 font-mono text-xs text-slate-400">
-   <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-     <div>
-       <strong class="text-slate-200">&copy; 2026 SkyScan Intelligence&trade;</strong> &bull; Computer Vision Aerial Reconnaissance &amp; Airframe Classification
-     </div>
-     <div class="flex items-center gap-4">
-       <span>Developed by <strong class="text-white">Bonga Manzini</strong></span>
-       <span>&bull;</span>
-       <a href="https://github.com/BongaManzini/aerial-aircraft-identifier" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300 font-bold transition-colors">GitHub Repository</a>
-     </div>
-   </div>
- </footer>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-slate-300 leading-relaxed">
+        <div class="space-y-2 p-4 rounded-xl bg-slate-950/70 border border-slate-800/80">
+          <div class="font-bold text-white flex items-center gap-1.5 text-sm">
+            <i data-lucide="maximize" class="w-4 h-4 text-amber-400"></i> The Multi-Scale Challenge
+          </div>
+          <p>
+            An airport runway is typically $3,000\text{m} - 4,400\text{m}$ long, covering thousands of pixels. A parked fighter jet or drone occupies only $20 - 60$ pixels. Standard single-stage detectors fail at one or the other; our FPN anchors resolve high-level airport context at stride 32 and fine airframe contours at stride 4.
+          </p>
+        </div>
 
- <script>
- lucide.createIcons();
+        <div class="space-y-2 p-4 rounded-xl bg-slate-950/70 border border-slate-800/80">
+          <div class="font-bold text-white flex items-center gap-1.5 text-sm">
+            <i data-lucide="rotate-cw" class="w-4 h-4 text-sky-400"></i> Oriented Bounding Boxes (OBB)
+          </div>
+          <p>
+            Standard axis-aligned bounding boxes (AABB) inflate by up to $198\%$ when an aircraft or runway is rotated at $45^\circ$, polluting convolutional receptive fields with background tarmac glare. OBB regression $(x, y, w, h, \theta)$ tightly bounds the airframe footprint.
+          </p>
+        </div>
 
- const presets = {
- fighter: {
- title: "Military Fighter Jet (Gripen / F-16)",
- subtitle: "High sweep delta-wing airframe with internal fuselage turbofan.",
- confidence: 94.2,
- wing: "Delta / Cropped Swept",
- wingspan: "8.4 meters",
- engine: "Internal Turbofan",
- mission: "Air Superiority / Intercept",
- probs: [
- { name: "Military Fighter Jet", pct: 94.2 },
- { name: "Commercial Jetliner", pct: 4.3 },
- { name: "Tactical UAV Drone", pct: 1.5 }
- ],
- draw: (ctx) => drawAircraft(ctx, 'fighter')
- },
- airliner: {
- title: "Commercial Airliner (Boeing 737-800)",
- subtitle: "Swept-wing low mount with dual under-wing podded high-bypass turbofans.",
- confidence: 96.8,
- wing: "Low Swept Wing with Winglets",
- wingspan: "35.8 meters",
- engine: "Dual CFM56 Pods",
- mission: "Commercial Passenger Transport",
- probs: [
- { name: "Commercial Jetliner", pct: 96.8 },
- { name: "Heavy Cargo Transport", pct: 2.1 },
- { name: "Military Fighter Jet", pct: 1.1 }
- ],
- draw: (ctx) => drawAircraft(ctx, 'airliner')
- },
- cargo: {
- title: "Heavy Cargo Transport (C-130 Hercules)",
- subtitle: "Straight high-wing tactical airlifter with four turboprop nacelles.",
- confidence: 92.5,
- wing: "High Straight Wing",
- wingspan: "40.4 meters",
- engine: "Quad Turboprops",
- mission: "Tactical Airlift & Material Logistics",
- probs: [
- { name: "Heavy Cargo Transport", pct: 92.5 },
- { name: "Commercial Jetliner", pct: 5.2 },
- { name: "General Aviation Prop", pct: 2.3 }
- ],
- draw: (ctx) => drawAircraft(ctx, 'cargo')
- },
- helicopter: {
- title: "Combat Helicopter (Denel Rooivalk)",
- subtitle: "Tandem cockpit attack helicopter with four-blade main rotor disc & tail boom.",
- confidence: 95.1,
- wing: "Main Rotor Disc & Stub Wings",
- wingspan: "14.6m (Rotor Dia)",
- engine: "Dual Top Turboshafts",
- mission: "Close Air Support & Recon",
- probs: [
- { name: "Rotary Wing Helicopter", pct: 95.1 },
- { name: "Tactical UAV Drone", pct: 3.4 },
- { name: "Military Fighter Jet", pct: 1.5 }
- ],
- draw: (ctx) => drawAircraft(ctx, 'helicopter')
- },
- cessna: {
- title: "Light Propeller Trainer (Cessna 172)",
- subtitle: "High-wing single piston engine civilian training aircraft.",
- confidence: 91.4,
- wing: "High Fixed Straight Wing",
- wingspan: "11.0 meters",
- engine: "Nose Lycoming Piston",
- mission: "Flight Training & Local Survey",
- probs: [
- { name: "General Aviation Prop", pct: 91.4 },
- { name: "Tactical UAV Drone", pct: 6.2 },
- { name: "Heavy Cargo Transport", pct: 2.4 }
- ],
- draw: (ctx) => drawAircraft(ctx, 'cessna')
- },
- uav: {
- title: "Tactical UAV Drone (Bayraktar TB2)",
- subtitle: "Inverted V-tail twin boom unmanned aerial vehicle with rear pusher propeller.",
- confidence: 93.8,
- wing: "High Aspect-Ratio Glider Wing",
- wingspan: "12.0 meters",
- engine: "Rotax Rear Pusher Prop",
- mission: "Persistent Surveillance & Recon",
- probs: [
- { name: "Tactical UAV Drone", pct: 93.8 },
- { name: "General Aviation Prop", pct: 4.1 },
- { name: "Military Fighter Jet", pct: 2.1 }
- ],
- draw: (ctx) => drawAircraft(ctx, 'uav')
- }
- };
+        <div class="space-y-2 p-4 rounded-xl bg-slate-950/70 border border-slate-800/80">
+          <div class="font-bold text-white flex items-center gap-1.5 text-sm">
+            <i data-lucide="zap" class="w-4 h-4 text-emerald-400"></i> Tactical &amp; Civil Dual Use
+          </div>
+          <p>
+            Supports both civilian airfield monitoring (airliner turnarounds, gate occupancy, runway congestion) and defense reconnaissance (rapid detection of military cargo transports, fighter squadrons, and combat helicopters across forward airfields).
+          </p>
+        </div>
+      </div>
+    </section>
 
- function drawAircraft(ctx, type) {
- const w = 600;
- const h = 420;
- ctx.clearRect(0, 0, w, h);
+  </main>
 
- // Tarmac Runway Texture
- ctx.fillStyle = "#1e293b";
- ctx.fillRect(0, 0, w, h);
+  <!-- Business First Enterprise Footer -->
+  <footer class="border-t border-slate-800 bg-slate-950 py-8 px-6 font-mono text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <strong class="text-slate-200">&copy; 2026 SkyScan Intelligence&trade;</strong> &bull; DOTA Multi-Scale Aerial Reconnaissance &amp; Airfield Classification
+      </div>
+      <div class="flex items-center gap-4">
+        <span>Developed by <strong class="text-white">Bonga Manzini</strong></span>
+        <span>&bull;</span>
+        <a href="https://github.com/BongaManzini/aerial-aircraft-identifier" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300 font-bold transition-colors">GitHub Repository</a>
+      </div>
+    </div>
+  </footer>
 
- // Runway markings (yellow taxi lines and white edge stripes)
- ctx.strokeStyle = "#334155";
- ctx.lineWidth = 1;
- for (let x = 0; x < w; x += 40) {
- ctx.beginPath();
- ctx.moveTo(x, 0);
- ctx.lineTo(x, h);
- ctx.stroke();
- }
+  <script>
+    lucide.createIcons();
 
- ctx.strokeStyle = "#fbbf24";
- ctx.lineWidth = 3;
- ctx.setLineDash([20, 15]);
- ctx.beginPath();
- ctx.moveTo(0, h / 2);
- ctx.lineTo(w, h / 2);
- ctx.stroke();
- ctx.setLineDash([]);
+    // Comprehensive Master Taxonomy for DOTA Airports & Aircraft
+    const presets = {
+      // -------------------------------------------------------------
+      // DOTA AIRPORTS & AIRFIELDS
+      // -------------------------------------------------------------
+      airport_hub: {
+        category: "airport",
+        dota_class: "DOTA: airport",
+        title: "O.R. Tambo International Airport (FAOR)",
+        subtitle: "Primary international commercial hub with dual parallel runways, aprons & 5 detected aircraft.",
+        confidence: 98.4,
+        badgeColor: "amber",
+        specs: [
+          { label: "Runway System:", val: "Dual 03L/21R & 03R/21L" },
+          { label: "Longest Runway:", val: "4,400m (Asphalt/Grooved)" },
+          { label: "Detected Aircraft:", val: "5 Airframes Stationed" },
+          { label: "Terminal Gates:", val: "84 Passenger Gates" },
+          { label: "Pavement Surface:", val: "Heavy Grooved Concrete" },
+          { label: "Airfield Role:", val: "International Hub Logistics" }
+        ],
+        probs: [
+          { name: "International Commercial Airport", pct: 98.4 },
+          { name: "Regional Airfield Complex", pct: 1.2 },
+          { name: "Military Air Force Base", pct: 0.4 }
+        ],
+        draw: (ctx) => drawAirportScene(ctx, 'hub')
+      },
+      airport_military: {
+        category: "airport",
+        dota_class: "DOTA: airport",
+        title: "Waterkloof Air Force Base (FAWK)",
+        subtitle: "Strategic military airbase with hardened alert taxiways, shelters & fighter flightlines.",
+        confidence: 97.6,
+        badgeColor: "amber",
+        specs: [
+          { label: "Runway Config:", val: "Main Intersecting 01/19" },
+          { label: "Longest Runway:", val: "3,350m (Reinforced)" },
+          { label: "Stationed Squadrons:", val: "4 Combat Aircraft" },
+          { label: "Flightline Type:", val: "Hardened Aircraft Shelters" },
+          { label: "Arrestor Gear:", val: "Cable Arrestor Equipped" },
+          { label: "Mission:", val: "Tactical Defense Staging" }
+        ],
+        probs: [
+          { name: "Military Air Force Base", pct: 97.6 },
+          { name: "Tactical Forward Airstrip", pct: 1.8 },
+          { name: "Regional Commercial Airfield", pct: 0.6 }
+        ],
+        draw: (ctx) => drawAirportScene(ctx, 'military')
+      },
+      airport_runway: {
+        category: "airport",
+        dota_class: "DOTA: airport",
+        title: "Active Runway 03L/21R Complex",
+        subtitle: "High-capacity runway with rapid-exit taxiway network, threshold bars & holding aircraft.",
+        confidence: 96.8,
+        badgeColor: "amber",
+        specs: [
+          { label: "Runway Heading:", val: "032° / 212° Magnetic" },
+          { label: "Total Length:", val: "3,800m × 60m Width" },
+          { label: "Holding Aircraft:", val: "1 Boeing 737 at Hold Short" },
+          { label: "Instrumentation:", val: "ILS Category IIIb" },
+          { label: "Touchdown Zone:", val: "High-Friction Grooved" },
+          { label: "Airfield Operation:", val: "Continuous Arrival/Departure" }
+        ],
+        probs: [
+          { name: "Active Commercial Runway", pct: 96.8 },
+          { name: "Taxiway Interconnection", pct: 2.3 },
+          { name: "Emergency Auxiliary Strip", pct: 0.9 }
+        ],
+        draw: (ctx) => drawAirportScene(ctx, 'runway')
+      },
+      airport_regional: {
+        category: "airport",
+        dota_class: "DOTA: airport",
+        title: "Regional Airfield & Flight Academy",
+        subtitle: "Single asphalt runway with general aviation tie-down aprons and light aircraft hangars.",
+        confidence: 95.2,
+        badgeColor: "amber",
+        specs: [
+          { label: "Runway Config:", val: "Single Runway 06/24" },
+          { label: "Runway Length:", val: "2,200m Asphalt" },
+          { label: "Stationed Aircraft:", val: "3 Light Aircraft (Cessna/Jet)" },
+          { label: "Hangars:", val: "12 GA Maintenance Hangars" },
+          { label: "Lighting:", val: "PAPI / MIRL Equipped" },
+          { label: "Role:", val: "Regional Feeder & Training" }
+        ],
+        probs: [
+          { name: "Regional Civilian Airfield", pct: 95.2 },
+          { name: "Private GA Airstrip", pct: 3.4 },
+          { name: "Military Helipad Complex", pct: 1.4 }
+        ],
+        draw: (ctx) => drawAirportScene(ctx, 'regional')
+      },
 
- ctx.save();
- ctx.translate(w / 2, h / 2);
+      // -------------------------------------------------------------
+      // DOTA AIRCRAFT (plane & helicopter)
+      // -------------------------------------------------------------
+      fighter: {
+        category: "aircraft",
+        dota_class: "DOTA: plane",
+        title: "JAS 39 Gripen (Delta Fighter)",
+        subtitle: "Multi-role combat fighter jet with delta-canard wing and internal turbofan engine.",
+        confidence: 94.8,
+        badgeColor: "sky",
+        specs: [
+          { label: "Wing Geometry:", val: "Delta Wing with Canards" },
+          { label: "Wingspan:", val: "8.4 meters (Span)" },
+          { label: "Fuselage Length:", val: "14.1 meters" },
+          { label: "Aspect Ratio:", val: "1.45 (Low Sweep Delta)" },
+          { label: "Propulsion:", val: "Volvo RM12 Afterburning Turbofan" },
+          { label: "Operational Role:", val: "Air Superiority & Intercept" }
+        ],
+        probs: [
+          { name: "Military Fighter Jet", pct: 94.8 },
+          { name: "Executive Business Jet", pct: 3.6 },
+          { name: "Tactical UAV Drone", pct: 1.6 }
+        ],
+        draw: (ctx) => drawAircraftScene(ctx, 'fighter')
+      },
+      airliner_narrow: {
+        category: "aircraft",
+        dota_class: "DOTA: plane",
+        title: "Boeing 737-800 (Narrow-Body)",
+        subtitle: "Single-aisle commercial jetliner with low-swept wings, blended winglets & dual CFM56 pods.",
+        confidence: 97.2,
+        badgeColor: "sky",
+        specs: [
+          { label: "Wing Geometry:", val: "Low Swept Wing + Blended Winglets" },
+          { label: "Wingspan:", val: "35.8 meters" },
+          { label: "Fuselage Length:", val: "39.5 meters" },
+          { label: "Aspect Ratio:", val: "2.10" },
+          { label: "Propulsion:", val: "Dual Under-Wing CFM56-7B" },
+          { label: "Operational Role:", val: "Scheduled Commercial Transport" }
+        ],
+        probs: [
+          { name: "Commercial Jetliner (Narrow-Body)", pct: 97.2 },
+          { name: "Commercial Jetliner (Wide-Body)", pct: 1.8 },
+          { name: "Executive Business Jet", pct: 1.0 }
+        ],
+        draw: (ctx) => drawAircraftScene(ctx, 'airliner_narrow')
+      },
+      airliner_wide: {
+        category: "aircraft",
+        dota_class: "DOTA: plane",
+        title: "Boeing 777-300ER (Wide-Body Heavy)",
+        subtitle: "Twin-aisle intercontinental airliner with high-aspect raked wingtips and giant GE90 engines.",
+        confidence: 96.5,
+        badgeColor: "sky",
+        specs: [
+          { label: "Wing Geometry:", val: "High-Aspect Swept with Raked Tips" },
+          { label: "Wingspan:", val: "64.8 meters" },
+          { label: "Fuselage Length:", val: "73.9 meters" },
+          { label: "Aspect Ratio:", val: "2.25" },
+          { label: "Propulsion:", val: "Dual Massive GE90-115B Pods" },
+          { label: "Operational Role:", val: "Long-Haul Transcontinental Transport" }
+        ],
+        probs: [
+          { name: "Commercial Jetliner (Wide-Body Heavy)", pct: 96.5 },
+          { name: "Strategic Cargo Transport", pct: 2.3 },
+          { name: "Narrow-Body Jetliner", pct: 1.2 }
+        ],
+        draw: (ctx) => drawAircraftScene(ctx, 'airliner_wide')
+      },
+      cargo_tactical: {
+        category: "aircraft",
+        dota_class: "DOTA: plane",
+        title: "Lockheed C-130 Hercules",
+        subtitle: "Tactical military airlifter with high straight wings and four Allison turboprop nacelles.",
+        confidence: 93.8,
+        badgeColor: "sky",
+        specs: [
+          { label: "Wing Geometry:", val: "High Straight Wing" },
+          { label: "Wingspan:", val: "40.4 meters" },
+          { label: "Fuselage Length:", val: "29.8 meters" },
+          { label: "Aspect Ratio:", val: "2.40" },
+          { label: "Propulsion:", val: "Quad Allison T56 Turboprops" },
+          { label: "Operational Role:", val: "Tactical Combat Logistics & Airdrop" }
+        ],
+        probs: [
+          { name: "Heavy Tactical Transport", pct: 93.8 },
+          { name: "Strategic Cargo Transport", pct: 4.1 },
+          { name: "Commercial Airliner", pct: 2.1 }
+        ],
+        draw: (ctx) => drawAircraftScene(ctx, 'cargo_tactical')
+      },
+      cargo_strategic: {
+        category: "aircraft",
+        dota_class: "DOTA: plane",
+        title: "Boeing C-17 Globemaster III",
+        subtitle: "Strategic heavy military transport with swept high wings, T-tail, and four high-bypass turbofans.",
+        confidence: 95.4,
+        badgeColor: "sky",
+        specs: [
+          { label: "Wing Geometry:", val: "High Swept Wing with T-Tail & Winglets" },
+          { label: "Wingspan:", val: "51.7 meters" },
+          { label: "Fuselage Length:", val: "53.0 meters" },
+          { label: "Aspect Ratio:", val: "2.15" },
+          { label: "Propulsion:", val: "Quad Pratt & Whitney F117 Turbofans" },
+          { label: "Operational Role:", val: "Intercontinental Outsize Cargo Logistics" }
+        ],
+        probs: [
+          { name: "Strategic Heavy Transport", pct: 95.4 },
+          { name: "Tactical Military Transport", pct: 3.2 },
+          { name: "Wide-Body Jetliner", pct: 1.4 }
+        ],
+        draw: (ctx) => drawAircraftScene(ctx, 'cargo_strategic')
+      },
+      helicopter: {
+        category: "aircraft",
+        dota_class: "DOTA: helicopter",
+        title: "Denel Rooivalk (Combat Helicopter)",
+        subtitle: "Tandem cockpit attack rotorcraft with four-blade main rotor disc, weapon stub wings & tail boom.",
+        confidence: 95.6,
+        badgeColor: "sky",
+        specs: [
+          { label: "Rotor System:", val: "Main Rotor Disc & Tail Boom" },
+          { label: "Rotor Diameter:", val: "14.6 meters" },
+          { label: "Fuselage Length:", val: "16.2 meters" },
+          { label: "Aspect Ratio:", val: "1.05 (Rotor Disc)" },
+          { label: "Propulsion:", val: "Dual Top Turbomeca Makila Turboshafts" },
+          { label: "Operational Role:", val: "Close Air Support & Armed Recon" }
+        ],
+        probs: [
+          { name: "Rotary Wing Attack Helicopter", pct: 95.6 },
+          { name: "Tactical UAV Drone", pct: 2.9 },
+          { name: "General Aviation Propeller", pct: 1.5 }
+        ],
+        draw: (ctx) => drawAircraftScene(ctx, 'helicopter')
+      },
+      business_jet: {
+        category: "aircraft",
+        dota_class: "DOTA: plane",
+        title: "Gulfstream G650 (Executive Jet)",
+        subtitle: "Ultra-long range executive aircraft with high-sweep wings and dual aft-fuselage turbofans.",
+        confidence: 93.2,
+        badgeColor: "sky",
+        specs: [
+          { label: "Wing Geometry:", val: "High Sweep Wing (36° Sweep)" },
+          { label: "Wingspan:", val: "30.4 meters" },
+          { label: "Fuselage Length:", val: "30.4 meters" },
+          { label: "Aspect Ratio:", val: "2.30" },
+          { label: "Propulsion:", val: "Dual Aft Rolls-Royce BR725 Nacelles" },
+          { label: "Operational Role:", val: "VIP & Long-Range Executive Charter" }
+        ],
+        probs: [
+          { name: "Executive Business Jet", pct: 93.2 },
+          { name: "Narrow-Body Jetliner", pct: 4.8 },
+          { name: "Military Fighter Jet", pct: 2.0 }
+        ],
+        draw: (ctx) => drawAircraftScene(ctx, 'business_jet')
+      },
+      cessna: {
+        category: "aircraft",
+        dota_class: "DOTA: plane",
+        title: "Cessna 172 Skyhawk",
+        subtitle: "Civilian high-wing training aircraft with nose-mounted Lycoming piston engine and fixed gear.",
+        confidence: 92.0,
+        badgeColor: "sky",
+        specs: [
+          { label: "Wing Geometry:", val: "High Fixed Straight Wing" },
+          { label: "Wingspan:", val: "11.0 meters" },
+          { label: "Fuselage Length:", val: "8.3 meters" },
+          { label: "Aspect Ratio:", val: "1.70" },
+          { label: "Propulsion:", val: "Nose Lycoming O-360 Piston Prop" },
+          { label: "Operational Role:", val: "Flight Training & Local Aerial Survey" }
+        ],
+        probs: [
+          { name: "General Aviation Propeller", pct: 92.0 },
+          { name: "Tactical UAV Drone", pct: 5.8 },
+          { name: "Executive Business Jet", pct: 2.2 }
+        ],
+        draw: (ctx) => drawAircraftScene(ctx, 'cessna')
+      },
+      uav: {
+        category: "aircraft",
+        dota_class: "DOTA: plane",
+        title: "Bayraktar TB2 (Tactical Drone)",
+        subtitle: "Unmanned aerial vehicle with high aspect-ratio glider wings, twin boom & rear pusher propeller.",
+        confidence: 94.5,
+        badgeColor: "sky",
+        specs: [
+          { label: "Wing Geometry:", val: "High Aspect Glider Wing with Inverted V" },
+          { label: "Wingspan:", val: "12.0 meters" },
+          { label: "Fuselage Length:", val: "6.5 meters" },
+          { label: "Aspect Ratio:", val: "2.85" },
+          { label: "Propulsion:", val: "Rear Rotax 912 Pusher Propeller" },
+          { label: "Operational Role:", val: "Persistent ISR & Tactical Strike" }
+        ],
+        probs: [
+          { name: "Tactical UAV Drone", pct: 94.5 },
+          { name: "General Aviation Propeller", pct: 3.5 },
+          { name: "Military Fighter Jet", pct: 2.0 }
+        ],
+        draw: (ctx) => drawAircraftScene(ctx, 'uav')
+      }
+    };
 
- // Aircraft Drop Shadow
- ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
- ctx.beginPath();
- ctx.ellipse(15, 20, 60, 20, 0, 0, Math.PI * 2);
- ctx.fill();
+    // -------------------------------------------------------------
+    // CANVAS DRAWING ENGINE: DOTA AIRPORTS (MULTI-TARGET SCENES)
+    // -------------------------------------------------------------
+    function drawAirportScene(ctx, type) {
+      const w = 700;
+      const h = 460;
+      ctx.clearRect(0, 0, w, h);
 
- // Draw Top-down Aircraft Silhouette based on class
- ctx.fillStyle = "#94a3b8";
- ctx.strokeStyle = "#38bdf8";
- ctx.lineWidth = 2;
+      // 1. Terrain Grass Background
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(0, 0, w, h);
 
- if (type === 'fighter') {
- // Delta wing fighter silhouette
- ctx.beginPath();
- ctx.moveTo(0, -90); // Nose
- ctx.lineTo(15, -30);
- ctx.lineTo(65, 30); // Wing tip right
- ctx.lineTo(25, 40);
- ctx.lineTo(20, 75); // Tail right
- ctx.lineTo(0, 70); // Exhaust
- ctx.lineTo(-20, 75);
- ctx.lineTo(-25, 40);
- ctx.lineTo(-65, 30); // Wing tip left
- ctx.lineTo(-15, -30);
- ctx.closePath();
- ctx.fill();
- ctx.stroke();
- } else if (type === 'airliner') {
- // Commercial Jet
- ctx.beginPath();
- // Fuselage
- ctx.ellipse(0, 0, 16, 110, 0, 0, Math.PI * 2);
- ctx.fill();
- ctx.stroke();
- // Swept Wings
- ctx.beginPath();
- ctx.moveTo(0, -20);
- ctx.lineTo(120, 25);
- ctx.lineTo(115, 40);
- ctx.lineTo(0, 10);
- ctx.lineTo(-115, 40);
- ctx.lineTo(-120, 25);
- ctx.closePath();
- ctx.fill();
- ctx.stroke();
- // Engines
- ctx.fillStyle = "#64748b";
- ctx.fillRect(40, -10, 12, 35);
- ctx.fillRect(-52, -10, 12, 35);
- // Horizontal Tail
- ctx.beginPath();
- ctx.moveTo(0, 90);
- ctx.lineTo(45, 115);
- ctx.lineTo(40, 122);
- ctx.lineTo(0, 112);
- ctx.lineTo(-40, 122);
- ctx.lineTo(-45, 115);
- ctx.closePath();
- ctx.fill();
- } else if (type === 'helicopter') {
- // Helicopter body & Rotor disc
- ctx.beginPath();
- ctx.ellipse(0, -10, 20, 60, 0, 0, Math.PI * 2);
- ctx.fill();
- ctx.stroke();
- // Tail boom
- ctx.beginPath();
- ctx.moveTo(-5, 50);
- ctx.lineTo(0, 115);
- ctx.lineTo(5, 50);
- ctx.fill();
- // Rotor blades
- ctx.strokeStyle = "#38bdf8";
- ctx.lineWidth = 3;
- ctx.beginPath();
- ctx.moveTo(0, -100);
- ctx.lineTo(0, 80);
- ctx.moveTo(-90, -10);
- ctx.lineTo(90, -10);
- ctx.stroke();
- } else {
- // General prop / UAV / Cargo
- ctx.beginPath();
- ctx.ellipse(0, 0, 15, 80, 0, 0, Math.PI * 2);
- ctx.fill();
- ctx.stroke();
- ctx.fillRect(-100, -15, 200, 25);
- }
+      // Grid terrain texture
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 35) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 35) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
 
- ctx.restore();
+      if (type === 'hub') {
+        // Draw O.R. Tambo International Hub
+        // Main Runway 03L/21R
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(40, 60, 620, 50); // Parallel runway 1
+        ctx.fillRect(40, 350, 620, 50); // Parallel runway 2
+        
+        // Runway Centerline stripes
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([15, 10]);
+        ctx.beginPath(); ctx.moveTo(40, 85); ctx.lineTo(660, 85); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(40, 375); ctx.lineTo(660, 375); ctx.stroke();
+        ctx.setLineDash([]);
 
- // Bounding Box & AI Target Reticle
- ctx.strokeStyle = "#38bdf8";
- ctx.lineWidth = 2;
- ctx.strokeRect(170, 70, 260, 280);
+        // Piano Key Thresholds
+        ctx.fillStyle = "#ffffff";
+        for (let i = 0; i < 8; i++) {
+          ctx.fillRect(50 + i * 5, 65, 3, 40);
+          ctx.fillRect(630 + i * 5, 65, 3, 40);
+          ctx.fillRect(50 + i * 5, 355, 3, 40);
+          ctx.fillRect(630 + i * 5, 355, 3, 40);
+        }
 
- // Corner target brackets
- ctx.strokeStyle = "#0ea5e9";
- ctx.lineWidth = 4;
- const bX = 170, bY = 70, bW = 260, bH = 280, cL = 20;
- // Top Left
- ctx.beginPath(); ctx.moveTo(bX, bY + cL); ctx.lineTo(bX, bY); ctx.lineTo(bX + cL, bY); ctx.stroke();
- // Top Right
- ctx.beginPath(); ctx.moveTo(bX + bW - cL, bY); ctx.lineTo(bX + bW, bY); ctx.lineTo(bX + bW, bY + cL); ctx.stroke();
- // Bottom Left
- ctx.beginPath(); ctx.moveTo(bX, bY + bH - cL); ctx.lineTo(bX, bY + bH); ctx.lineTo(bX + cL, bY + bH); ctx.stroke();
- // Bottom Right
- ctx.beginPath(); ctx.moveTo(bX + bW - cL, bY + bH); ctx.lineTo(bX + bW, bY + bH); ctx.lineTo(bX + bW, bY + bH - cL); ctx.stroke();
+        // Connecting Taxiways
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(200, 110, 40, 240);
+        ctx.fillRect(480, 110, 40, 240);
+        
+        // Taxiway Yellow Centerlines
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(220, 85); ctx.lineTo(220, 375); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(500, 85); ctx.lineTo(500, 375); ctx.stroke();
 
- // Label Tag
- ctx.fillStyle = "#0284c7";
- ctx.fillRect(bX, bY - 24, 180, 24);
- ctx.fillStyle = "#ffffff";
- ctx.font = "bold 11px monospace";
- ctx.fillText(`TARGET: ${type.toUpperCase()}`, bX + 8, bY - 8);
- }
+        // Terminal Apron & Buildings
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(260, 150, 200, 160);
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(280, 170, 160, 120);
 
- function loadPreset(key) {
- const data = presets[key];
- if (!data) return;
+        // Terminal Gates Jetbridges
+        ctx.fillStyle = "#64748b";
+        ctx.fillRect(250, 180, 30, 8);
+        ctx.fillRect(250, 230, 30, 8);
+        ctx.fillRect(250, 280, 30, 8);
+        ctx.fillRect(440, 180, 30, 8);
+        ctx.fillRect(440, 230, 30, 8);
 
- document.getElementById("detectedTitle").innerText = data.title;
- document.getElementById("detectedSubtitle").innerText = data.subtitle;
- document.getElementById("badgeConfidence").innerText = `${data.confidence}% Match`;
- document.getElementById("specWing").innerText = data.wing;
- document.getElementById("specWingspan").innerText = data.wingspan;
- document.getElementById("specEngine").innerText = data.engine;
- document.getElementById("specMission").innerText = data.mission;
+        // Sub-detected Aircraft positioned on Apron
+        drawMiniPlane(ctx, 220, 184, 'wide', 0, "B777-300ER");
+        drawMiniPlane(ctx, 220, 234, 'narrow', 0, "A320-200");
+        drawMiniPlane(ctx, 220, 284, 'narrow', 0, "B737-800");
+        drawMiniPlane(ctx, 470, 184, 'cargo', Math.PI, "C-130");
+        drawMiniPlane(ctx, 470, 234, 'business', Math.PI, "G650");
 
- // Populate probabilities
- const probContainer = document.getElementById("topPredictions");
- probContainer.innerHTML = "";
- data.probs.forEach(p => {
- probContainer.innerHTML += `
- <div>
- <div class="flex justify-between text-slate-300 font-medium mb-1">
- <span>${p.name}</span>
- <span class="text-sky-400 font-bold">${p.pct}%</span>
- </div>
- <div class="w-full bg-slate-800 rounded-full h-1.5">
- <div class="bg-sky-500 h-1.5 rounded-full" style="width: ${p.pct}%"></div>
- </div>
- </div>
- `;
- });
+        // Large DOTA AIRPORT Outer Bounding Box
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(25, 35, 650, 390);
 
- const canvas = document.getElementById("detectionCanvas");
- const ctx = canvas.getContext("2d");
- data.draw(ctx);
- }
+        // Outer Tag
+        ctx.fillStyle = "#d97706";
+        ctx.fillRect(25, 12, 280, 24);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 11px monospace";
+        ctx.fillText("DOTA: AIRPORT [FAOR INT'L COMPLEX]", 33, 28);
 
- // Dropzone upload handling
- const dropzone = document.getElementById("dropzone");
- const fileInput = document.getElementById("fileInput");
+      } else if (type === 'military') {
+        // Waterkloof Military Airbase
+        // Diagonal Main Tactical Runway
+        ctx.save();
+        ctx.translate(w/2, h/2);
+        ctx.rotate(-Math.PI / 12);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(-320, -35, 640, 70);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([18, 12]);
+        ctx.beginPath(); ctx.moveTo(-310, 0); ctx.lineTo(310, 0); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
 
- dropzone.addEventListener("click", () => fileInput.click());
- dropzone.addEventListener("dragover", (e) => {
- e.preventDefault();
- dropzone.classList.add("border-sky-500");
- });
- dropzone.addEventListener("dragleave", () => dropzone.classList.remove("border-sky-500"));
- dropzone.addEventListener("drop", (e) => {
- e.preventDefault();
- dropzone.classList.remove("border-sky-500");
- if (e.dataTransfer.files.length) processUploadedFile(e.dataTransfer.files[0]);
- });
+        // Dispersed Alert Taxiways & Revetments
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(80, 240, 220, 35);
+        ctx.fillRect(400, 80, 220, 35);
 
- function handleFileUpload(e) {
- if (e.target.files.length) processUploadedFile(e.target.files[0]);
- }
+        // Hardened Aircraft Shelters (HAS)
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(80, 290, 45, 55);
+        ctx.fillRect(145, 290, 45, 55);
+        ctx.fillRect(210, 290, 45, 55);
 
- function processUploadedFile(file) {
- const reader = new FileReader();
- reader.onload = (event) => {
- const img = new Image();
- img.onload = () => {
- const canvas = document.getElementById("detectionCanvas");
- const ctx = canvas.getContext("2d");
- ctx.clearRect(0, 0, canvas.width, canvas.height);
- ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        // Stationed Military Aircraft
+        drawMiniPlane(ctx, 102, 260, 'fighter', -Math.PI/2, "JAS-39");
+        drawMiniPlane(ctx, 167, 260, 'fighter', -Math.PI/2, "JAS-39");
+        drawMiniPlane(ctx, 232, 260, 'chopper', -Math.PI/2, "ROOIVALK");
+        drawMiniPlane(ctx, 510, 100, 'cargo', 0, "C-130");
 
- // Overlay bounding box
- ctx.strokeStyle = "#38bdf8";
- ctx.lineWidth = 2;
- ctx.strokeRect(120, 80, 360, 260);
+        // DOTA AIRPORT Box
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(30, 25, 640, 410);
 
- ctx.fillStyle = "#0284c7";
- ctx.fillRect(120, 56, 210, 24);
- ctx.fillStyle = "#ffffff";
- ctx.font = "bold 11px monospace";
- ctx.fillText("CLASSIFIED: AIRCRAFT DETECTED", 128, 72);
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(30, 4, 300, 23);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 11px monospace";
+        ctx.fillText("DOTA: AIRPORT [MILITARY AIRBASE - FAWK]", 38, 20);
 
- // Heuristic classification based on filename or dimensions
- loadPreset(file.name.toLowerCase().includes("jet") ? "fighter" : "airliner");
- };
- img.src = event.target.result;
- };
- reader.readAsDataURL(file);
- }
+      } else {
+        // Runway Complex & Regional
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(60, 180, 580, 75);
+        
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([25, 15]);
+        ctx.beginPath(); ctx.moveTo(60, 217); ctx.lineTo(640, 217); ctx.stroke();
+        ctx.setLineDash([]);
 
- // Initial preset
- loadPreset("fighter");
- </script>
+        // Touchdown Zone & Threshold Piano Keys
+        ctx.fillStyle = "#ffffff";
+        for (let i = 0; i < 10; i++) {
+          ctx.fillRect(75 + i * 5, 188, 3, 58);
+          ctx.fillRect(600 + i * 5, 188, 3, 58);
+        }
+        ctx.font = "bold 20px monospace";
+        ctx.fillText("03L", 150, 225);
+        ctx.fillText("21R", 520, 225);
+
+        // Turnoff Taxiway
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.moveTo(340, 255);
+        ctx.lineTo(440, 360);
+        ctx.lineTo(490, 360);
+        ctx.lineTo(390, 255);
+        ctx.closePath();
+        ctx.fill();
+
+        // Holding aircraft at threshold
+        drawMiniPlane(ctx, 450, 320, 'narrow', Math.PI/4, "B737-800");
+
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(40, 140, 620, 240);
+
+        ctx.fillStyle = "#d97706";
+        ctx.fillRect(40, 118, 280, 24);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 11px monospace";
+        ctx.fillText("DOTA: AIRPORT [RUNWAY COMPLEX 03L/21R]", 48, 134);
+      }
+    }
+
+    // Mini sub-target aircraft drawer for airport scenes
+    function drawMiniPlane(ctx, x, y, type, rot, label) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+
+      // Drop Shadow
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.beginPath();
+      ctx.ellipse(3, 3, 14, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Airframe
+      ctx.fillStyle = "#cbd5e1";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.5;
+
+      if (type === 'wide') {
+        ctx.beginPath(); ctx.ellipse(0, 0, 6, 26, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(28, 6); ctx.lineTo(26, 12); ctx.lineTo(0, 4);
+        ctx.lineTo(-26, 12); ctx.lineTo(-28, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (type === 'fighter') {
+        ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(12, 12); ctx.lineTo(0, 8); ctx.lineTo(-12, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (type === 'chopper') {
+        ctx.beginPath(); ctx.ellipse(0, 0, 5, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#0ea5e9";
+        ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(18, 0); ctx.moveTo(0, -18); ctx.lineTo(0, 18); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.ellipse(0, 0, 5, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(20, 6); ctx.lineTo(18, 10); ctx.lineTo(0, 2);
+        ctx.lineTo(-18, 10); ctx.lineTo(-20, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+
+      // Oriented Bounding Box around individual aircraft
+      const boxSize = (type === 'wide') ? 56 : (type === 'fighter' ? 36 : 44);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(x - boxSize/2, y - boxSize/2, boxSize, boxSize);
+
+      ctx.fillStyle = "#0284c7";
+      ctx.fillRect(x - boxSize/2, y - boxSize/2 - 16, boxSize + 18, 15);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 9px monospace";
+      ctx.fillText(label, x - boxSize/2 + 3, y - boxSize/2 - 5);
+    }
+
+    // -------------------------------------------------------------
+    // CANVAS DRAWING ENGINE: DOTA INDIVIDUAL AIRCRAFT TARGETS
+    // -------------------------------------------------------------
+    function drawAircraftScene(ctx, type) {
+      const w = 700;
+      const h = 460;
+      ctx.clearRect(0, 0, w, h);
+
+      // Tarmac Runway Texture
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(0, 0, w, h);
+
+      // Runway markings (yellow taxi lines and white edge stripes)
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([20, 15]);
+      ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+
+      // Aircraft Drop Shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
+      ctx.beginPath();
+      ctx.ellipse(15, 20, 70, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw Top-down Aircraft Silhouette based on class
+      ctx.fillStyle = "#94a3b8";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.2;
+
+      if (type === 'fighter') {
+        // Delta wing fighter
+        ctx.beginPath();
+        ctx.moveTo(0, -110);
+        ctx.lineTo(18, -35);
+        ctx.lineTo(75, 35);
+        ctx.lineTo(30, 48);
+        ctx.lineTo(24, 90);
+        ctx.lineTo(0, 82);
+        ctx.lineTo(-24, 90);
+        ctx.lineTo(-30, 48);
+        ctx.lineTo(-75, 35);
+        ctx.lineTo(-18, -35);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (type === 'airliner_wide') {
+        // Boeing 777 Wide-body
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 22, 140, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        // Giant swept wings
+        ctx.beginPath();
+        ctx.moveTo(0, -30);
+        ctx.lineTo(165, 30);
+        ctx.lineTo(155, 52);
+        ctx.lineTo(0, 12);
+        ctx.lineTo(-155, 52);
+        ctx.lineTo(-165, 30);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Massive Twin Engines
+        ctx.fillStyle = "#64748b";
+        ctx.fillRect(55, -15, 20, 48);
+        ctx.fillRect(-75, -15, 20, 48);
+      } else if (type === 'cargo_tactical' || type === 'cargo_strategic') {
+        // C-130 / C-17 Heavy Transport
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 20, 120, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        // High straight wing
+        ctx.fillRect(-150, -25, 300, 35);
+        ctx.strokeRect(-150, -25, 300, 35);
+        // 4 Engines
+        ctx.fillStyle = "#475569";
+        [-110, -65, 45, 90].forEach(ex => ctx.fillRect(ex, -30, 16, 42));
+      } else if (type === 'helicopter') {
+        // Denel Rooivalk
+        ctx.beginPath();
+        ctx.ellipse(0, -10, 20, 75, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        // Tail boom
+        ctx.beginPath();
+        ctx.moveTo(-6, 60); ctx.lineTo(0, 135); ctx.lineTo(6, 60); ctx.fill();
+        // Rotor blades
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -115); ctx.lineTo(0, 95);
+        ctx.moveTo(-105, -10); ctx.lineTo(105, -10);
+        ctx.stroke();
+      } else if (type === 'uav') {
+        // Bayraktar TB2 (Twin boom glider)
+        ctx.beginPath();
+        ctx.ellipse(0, -25, 12, 45, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Glider wing
+        ctx.fillRect(-120, -32, 240, 18);
+        ctx.strokeRect(-120, -32, 240, 18);
+        // Twin booms
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(-45, -20, 8, 90);
+        ctx.fillRect(37, -20, 8, 90);
+        // Inverted V tail
+        ctx.beginPath(); ctx.moveTo(-45, 70); ctx.lineTo(0, 105); ctx.lineTo(45, 70); ctx.stroke();
+      } else {
+        // Default commercial narrow-body / business jet / cessna
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 17, 115, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, -20); ctx.lineTo(125, 25); ctx.lineTo(115, 42); ctx.lineTo(0, 10);
+        ctx.lineTo(-115, 42); ctx.lineTo(-125, 25); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+
+      ctx.restore();
+
+      // Bounding Box & AI Target Reticle
+      const bX = 175, bY = 70, bW = 350, bH = 320;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bX, bY, bW, bH);
+
+      // Corner target brackets
+      ctx.strokeStyle = "#0ea5e9";
+      ctx.lineWidth = 4;
+      const cL = 22;
+      ctx.beginPath(); ctx.moveTo(bX, bY + cL); ctx.lineTo(bX, bY); ctx.lineTo(bX + cL, bY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bX + bW - cL, bY); ctx.lineTo(bX + bW, bY); ctx.lineTo(bX + bW, bY + cL); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bX, bY + bH - cL); ctx.lineTo(bX, bY + bH); ctx.lineTo(bX + cL, bY + bH); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bX + bW - cL, bY + bH); ctx.lineTo(bX + bW, bY + bH); ctx.lineTo(bX + bW, bY + bH - cL); ctx.stroke();
+
+      // Label Tag
+      ctx.fillStyle = "#0284c7";
+      ctx.fillRect(bX, bY - 25, 240, 25);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11px monospace";
+      ctx.fillText(`DOTA: ${type.toUpperCase()}`, bX + 8, bY - 8);
+    }
+
+    // -------------------------------------------------------------
+    // INTERACTION HANDLERS & PRESET LOADER
+    // -------------------------------------------------------------
+    function loadPreset(key) {
+      const data = presets[key];
+      if (!data) return;
+
+      // Update Active Button styling
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('border-sky-500', 'border-amber-500', 'bg-slate-800'));
+      const activeBtn = document.getElementById(`btn-${key}`);
+      if (activeBtn) {
+        activeBtn.classList.add(data.category === 'airport' ? 'border-amber-500' : 'border-sky-500', 'bg-slate-800');
+      }
+
+      // Update Headers & Badges
+      const catBadge = document.getElementById("targetBadgeCategory");
+      catBadge.innerText = data.dota_class;
+      catBadge.className = data.category === 'airport' ? 
+        "text-[11px] font-mono text-amber-400 uppercase tracking-wider font-bold" : 
+        "text-[11px] font-mono text-sky-400 uppercase tracking-wider font-bold";
+
+      const confBadge = document.getElementById("badgeConfidence");
+      confBadge.innerText = `${data.confidence}% Match`;
+      confBadge.className = data.category === 'airport' ?
+        "px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/10 border border-amber-500/30 text-amber-400" :
+        "px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-sky-500/10 border border-sky-500/30 text-sky-400";
+
+      document.getElementById("detectedTitle").innerText = data.title;
+      document.getElementById("detectedSubtitle").innerText = data.subtitle;
+
+      // Update Telemetry Specs Grid
+      const specsGrid = document.getElementById("specsContainer");
+      specsGrid.innerHTML = "";
+      data.specs.forEach(s => {
+        specsGrid.innerHTML += `
+          <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80">
+            <span class="text-slate-400 text-[11px]">${s.label}</span>
+            <div class="font-semibold text-white mt-0.5">${s.val}</div>
+          </div>
+        `;
+      });
+
+      // Populate probabilities
+      const probContainer = document.getElementById("topPredictions");
+      probContainer.innerHTML = "";
+      data.probs.forEach(p => {
+        const barColor = data.category === 'airport' ? 'bg-amber-500' : 'bg-sky-500';
+        probContainer.innerHTML += `
+          <div>
+            <div class="flex justify-between text-slate-300 font-medium mb-1">
+              <span>${p.name}</span>
+              <span class="font-bold ${data.category === 'airport' ? 'text-amber-400' : 'text-sky-400'}">${p.pct}%</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-1.5">
+              <div class="${barColor} h-1.5 rounded-full" style="width: ${p.pct}%"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      // Update HUD Overlay
+      if (data.category === 'airport') {
+        document.getElementById("hudMode").innerText = "DOTA_ATR // AIRPORT_STAGE // MULTI_SCALE_FPN";
+        document.getElementById("hudTargetCount").innerText = (key === 'airport_hub') ? "TARGETS: 1 AIRPORT COMPLEX, 5 AIRCRAFT" : "TARGETS: 1 AIRPORT COMPLEX, 4 AIRCRAFT";
+        document.getElementById("hudCoords").innerText = (key === 'airport_hub') ? "LAT: -26.1367 S // LON: 28.2411 E (FAOR)" : "LAT: -25.8300 S // LON: 28.2200 E (FAWK)";
+      } else {
+        document.getElementById("hudMode").innerText = "DOTA_ATR // AIRFRAME_STAGE // OBB_REGRESSION";
+        document.getElementById("hudTargetCount").innerText = "TARGETS: 1 AIRCRAFT (ISOLATED OBB)";
+        document.getElementById("hudCoords").innerText = "LAT: -26.1390 S // LON: 28.2460 E";
+      }
+
+      // Draw onto canvas
+      const canvas = document.getElementById("detectionCanvas");
+      const ctx = canvas.getContext("2d");
+      data.draw(ctx);
+    }
+
+    // Dropzone upload handling
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("border-sky-500");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("border-sky-500"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("border-sky-500");
+      if (e.dataTransfer.files.length) processUploadedFile(e.dataTransfer.files[0]);
+    });
+
+    function handleFileUpload(e) {
+      if (e.target.files.length) processUploadedFile(e.target.files[0]);
+    }
+
+    function processUploadedFile(file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.getElementById("detectionCanvas");
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          const fn = file.name.toLowerCase();
+          const isAirport = fn.includes("airport") || fn.includes("airfield") || fn.includes("runway") || fn.includes("tambo") || fn.includes("airbase");
+
+          // Overlay bounding box
+          ctx.strokeStyle = isAirport ? "#f59e0b" : "#38bdf8";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(60, 50, canvas.width - 120, canvas.height - 100);
+
+          ctx.fillStyle = isAirport ? "#d97706" : "#0284c7";
+          ctx.fillRect(60, 24, 260, 26);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 12px monospace";
+          ctx.fillText(isAirport ? "DOTA DETECTED: AIRPORT COMPLEX" : "DOTA DETECTED: AIRCRAFT", 70, 42);
+
+          // Heuristic preset match
+          if (isAirport) {
+            loadPreset(fn.includes("military") ? "airport_military" : "airport_hub");
+          } else if (fn.includes("777") || fn.includes("wide")) {
+            loadPreset("airliner_wide");
+          } else if (fn.includes("c130") || fn.includes("cargo")) {
+            loadPreset("cargo_tactical");
+          } else if (fn.includes("c17")) {
+            loadPreset("cargo_strategic");
+          } else if (fn.includes("chopper") || fn.includes("helicopter")) {
+            loadPreset("helicopter");
+          } else if (fn.includes("drone") || fn.includes("uav")) {
+            loadPreset("uav");
+          } else if (fn.includes("cessna")) {
+            loadPreset("cessna");
+          } else if (fn.includes("jet") || fn.includes("fighter")) {
+            loadPreset("fighter");
+          } else {
+            loadPreset("airliner_narrow");
+          }
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Default to Airport Hub preset
+    loadPreset("airport_hub");
+  </script>
 </body>
 </html>

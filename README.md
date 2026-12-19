@@ -20,24 +20,35 @@ I built **AeroScan AI** as an interactive platform where you can drag and drop a
 
 ---
 
-## Aircraft Taxonomy & Classes
+## DOTA Dataset Master Taxonomy & Detection Categories
 
-AeroScan AI classifies aircraft into 6 operational categories:
-- **Military Fighter Jet:** Delta or cropped swept wings with internal fuselage turbofans (e.g., JAS 39 Gripen, F-16 Falcon).
-- **Commercial Jetliner:** Low swept wings with dual under-wing podded turbofans (e.g., Boeing 737, Airbus A320).
-- **Heavy Cargo Transport:** High straight wings with four turboprop/turbofan nacelles (e.g., Lockheed C-130 Hercules).
-- **Rotary Wing / Helicopter:** Central main rotor disc and tail boom assembly (e.g., Denel Rooivalk, Bell 206, Oryx).
-- **General Aviation Propeller:** High/low straight wings with single nose piston engine (e.g., Cessna 172 Skyhawk).
-- **Tactical UAV Drone:** High aspect-ratio glider wings with rear pusher prop and twin boom (e.g., Bayraktar TB2).
+AeroScan AI implements dual-task Automated Target Recognition (ATR) based on the **DOTA (Dataset for Object Detection in Aerial Images)** benchmark standard:
+
+### 1. DOTA Category: `airport` (Macroscopic Airfield Complexes)
+- **International Airport Hubs:** Multi-runway commercial airfields with satellite terminal aprons and jet bridges (e.g., O.R. Tambo International / FAOR).
+- **Tactical Military Airbases:** Hardened airfields with alert taxiways, revetments, and blast shelters (e.g., Waterkloof AFB / FAWK).
+- **Active Runway Complexes:** Dual high-speed asphalt/concrete runways with threshold markings and touchdown zones.
+- **Regional Civilian Airstrips:** General aviation flight training airfields with maintenance hangars and aprons.
+
+### 2. DOTA Category: `plane` & `helicopter` (All Aircraft Types)
+- **Military Fighter Jets:** Delta / cropped swept wings with internal fuselage turbofans (e.g., JAS 39 Gripen, F-16 Falcon, F-22).
+- **Commercial Jetliners (Narrow-Body):** Low swept wings with dual under-wing turbofans (e.g., Boeing 737-800, Airbus A320).
+- **Commercial Jetliners (Wide-Body Heavy):** Intercontinental heavy transports with raked wingtips (e.g., Boeing 777-300ER, Airbus A350).
+- **Heavy Tactical Airlifters:** High straight wings with quad turboprops (e.g., Lockheed C-130 Hercules).
+- **Strategic Heavy Transports:** Swept high wings with T-tail and quad turbofans (e.g., Boeing C-17 Globemaster III).
+- **Combat Attack Helicopters:** Main rotor discs, stub weapon wings, and tail booms (e.g., Denel Rooivalk, Apache AH-64).
+- **Executive Business Jets:** High sweep wings with aft fuselage mounted engines (e.g., Gulfstream G650).
+- **General Aviation Propellers:** High fixed straight wings with nose piston engines (e.g., Cessna 172 Skyhawk).
+- **Tactical Recon UAVs:** High aspect-ratio glider wings with twin booms (e.g., Bayraktar TB2, MQ-9 Reaper).
 
 ---
 
-## ️ How It Works (Technical Pipeline)
+## How It Works (Multi-Scale Technical Pipeline)
 
-1. **Preprocessing & Normalization:** Converts imagery to 224x224 RGB, applying **Contrast Limited Adaptive Histogram Equalization (CLAHE)** to normalize runway glare.
-2. **Deep Learning Backbone:** Utilizes a lightweight convolutional backbone (MobileNetV2 / ResNet) optimized for fast edge inference.
-3. **Rotational Invariant Augmentation:** Trained with random 360-degree rotation and affine transforms to handle aircraft at any heading.
-4. **Interactive Browser Platform:** Runs in real-time in any web browser without requiring a heavy GPU backend server.
+1. **Multi-Scale Feature Pyramid Network (FPN):** Bridges the **100x scale gap** between multi-kilometer airport complexes ($1,000\text{m} - 4,500\text{m}$) at stride 32/64 and compact airframes ($8\text{m} - 74\text{m}$) at stride 4/8.
+2. **Oriented Bounding Boxes (OBB):** Regresses $(x, y, w, h, \theta)$ to eliminate up to $198\%$ bounding box area inflation caused by arbitrary aircraft headings and angled runways.
+3. **Contrast Limited Adaptive Histogram Equalization (CLAHE):** Suppresses specular tarmac glare and normalizes white/yellow painted taxiway markings.
+4. **Interactive Browser Platform:** Sub-40ms real-time dual-target detection without requiring a server GPU.
 
 ---
 
@@ -54,6 +65,14 @@ python3 -m http.server 8080
 ```bash
 python3 aircraft_classifier.py sample_gripen_fighter.jpg
 ```
+
+### 3. Exploratory Data Analysis (EDA) & Computer Vision Notebook
+Explore the complete analytical notebook with 7 multi-panel figures covering airframe morphometrics, polar heading rose distributions, sun-shadow optics, PCA latent spaces, CLAHE processing, and confusion matrices:
+```bash
+# Open with Jupyter Notebook or VS Code
+jupyter notebook aerial_aircraft_eda_and_modeling.ipynb
+```
+
 
 ---
 
