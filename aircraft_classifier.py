@@ -10,10 +10,13 @@ Event: UniSA Annual Hackathon Challenge
 Dataset Standard: DOTA (Dataset for Object Detection in Aerial Images) & MAR20
 """
 
+import os
 import sys
 import json
 import math
 from pathlib import Path
+
+DEFAULT_MODEL_PATH = Path(__file__).resolve().parent / "models" / "aeroscan_dota_hog_model.npz"
 
 # Complete DOTA Aircraft Taxonomy (DOTA classes: 'plane', 'helicopter')
 DOTA_AIRCRAFT_CLASSES = {
@@ -179,6 +182,187 @@ DOTA_AIRPORT_CLASSES = {
     }
 }
 
+def _analyze_real_image_with_yolo(filename):
+    """Run real Ultralytics YOLO DOTA inference on an image file if ultralytics is available."""
+    import numpy as np
+    from PIL import Image
+    from app import run_yolo_inference
+
+    img_rgb = np.asarray(Image.open(filename).convert("RGB"))
+    res = run_yolo_inference(img_rgb, conf=0.25)
+    detections = res["detections"]
+
+    if len(detections) > 1:
+        sub_aircraft = []
+        for det in detections[:25]:
+            ac_key = "helicopter_rotorcraft" if det["class"] == "helicopter" else "commercial_narrow"
+            sub_aircraft.append({
+                "type": ac_key,
+                "x": int(round(det["x1"])),
+                "y": int(round(det["y1"])),
+                "w": int(round(det["x2"] - det["x1"])),
+                "h": int(round(det["y2"] - det["y1"])),
+                "rot": 0.0,
+                "label": f"{res['model']} {det['class']} ({det['confidence']*100:.1f}%)",
+            })
+        details = DOTA_AIRPORT_CLASSES["airport_international_hub"]
+        avg_conf = sum(d["confidence"] for d in detections) / len(detections)
+        return {
+            "mode": "airport_scene",
+            "dota_class": "airport",
+            "detected_target": f"{res['model']} ({len(detections)} detections)",
+            "subtype": f"Real YOLO DOTA Inference ({res['inference_ms']}ms)",
+            "confidence": round(avg_conf, 4),
+            "runway_configuration": details["runway_configuration"],
+            "longest_runway": f"{details['longest_runway_m']} meters",
+            "surface_material": details["runway_surface"],
+            "apron_capacity": details["apron_capacity"],
+            "terminal_gates": details["terminal_gates"],
+            "primary_mission": details["primary_mission"],
+            "airport_bounding_box": {
+                "x": 0, "y": 0, "width": res["image_width"], "height": res["image_height"], "rotation_deg": 0.0
+            },
+            "detected_aircraft_count": len(detections),
+            "sub_detected_aircraft": sub_aircraft,
+        }
+
+    if len(detections) == 1:
+        det = detections[0]
+        cls_name = det["class"]
+        conf = det["confidence"]
+        bbox = {
+            "x": int(round(det["x1"])),
+            "y": int(round(det["y1"])),
+            "width": int(round(det["x2"] - det["x1"])),
+            "height": int(round(det["y2"] - det["y1"])),
+            "rotation_deg": 0.0,
+        }
+        ac_key = "helicopter_rotorcraft" if cls_name == "helicopter" else "commercial_narrow"
+        details = DOTA_AIRCRAFT_CLASSES[ac_key]
+        rem_conf = max(0.0, 1.0 - conf)
+        other_cls = "plane" if cls_name == "helicopter" else "helicopter"
+        other_key = "commercial_narrow" if other_cls == "plane" else "helicopter_rotorcraft"
+        return {
+            "mode": "aircraft_target",
+            "dota_class": cls_name,
+            "detected_target": details["label"],
+            "subtype": f"{res['model']} ({res['inference_ms']}ms)",
+            "confidence": round(conf, 4),
+            "wing_sweep": details["wing_type"],
+            "estimated_wingspan": f"{details['typical_wingspan_m']} meters",
+            "estimated_length": f"{details['typical_length_m']} meters",
+            "aspect_ratio": details["aspect_ratio"],
+            "propulsion_config": details["engine_mount"],
+            "primary_mission": details["primary_mission"],
+            "top_predictions": [
+                {"name": f"DOTA {cls_name} — {details['label']}", "confidence": round(conf, 4)},
+                {"name": f"DOTA {other_cls} — {DOTA_AIRCRAFT_CLASSES[other_key]['label']}", "confidence": round(rem_conf, 4)},
+            ],
+            "bounding_box": bbox,
+        }
+    return None
+
+
+def _analyze_real_image_with_model(filename, model_path=DEFAULT_MODEL_PATH):
+    """Run real DOTA-trained HOG+Color detector on an image file."""
+    import numpy as np
+    from PIL import Image
+    from dota_vision_model import load_model, detect_on_image, extract_patch_features, predict_proba
+
+    model = load_model(str(model_path))
+    img_rgb = np.asarray(Image.open(filename).convert("RGB"))
+    h, w = img_rgb.shape[:2]
+
+    detections = detect_on_image(
+        img_rgb,
+        model,
+        window_sizes=(48, 80, 128),
+        stride_ratio=0.5,
+        conf_threshold=0.72,
+    )
+
+    # If multiple targets are detected, return as an airfield/multi-target scene
+    if len(detections) > 1:
+        sub_aircraft = []
+        for det in detections[:25]:
+            ac_key = "helicopter_rotorcraft" if det["class"] == "helicopter" else "commercial_narrow"
+            sub_aircraft.append({
+                "type": ac_key,
+                "x": int(round(det["x1"])),
+                "y": int(round(det["y1"])),
+                "w": int(round(det["x2"] - det["x1"])),
+                "h": int(round(det["y2"] - det["y1"])),
+                "rot": 0.0,
+                "label": f"DOTA {det['class']} ({det['confidence']*100:.1f}%)",
+            })
+        details = DOTA_AIRPORT_CLASSES["airport_international_hub"]
+        avg_conf = sum(d["confidence"] for d in detections) / len(detections)
+        return {
+            "mode": "airport_scene",
+            "dota_class": "airport",
+            "detected_target": f"DOTA Multi-Target Aerial Scene ({len(detections)} detections)",
+            "subtype": "Real DOTA-v1.5 Inference",
+            "confidence": round(avg_conf, 4),
+            "runway_configuration": details["runway_configuration"],
+            "longest_runway": f"{details['longest_runway_m']} meters",
+            "surface_material": details["runway_surface"],
+            "apron_capacity": details["apron_capacity"],
+            "terminal_gates": details["terminal_gates"],
+            "primary_mission": details["primary_mission"],
+            "airport_bounding_box": {"x": 0, "y": 0, "width": w, "height": h, "rotation_deg": 0.0},
+            "detected_aircraft_count": len(detections),
+            "sub_detected_aircraft": sub_aircraft,
+        }
+
+    # Single target or cropped patch fallback
+    if len(detections) == 1:
+        det = detections[0]
+        cls_name = det["class"]
+        conf = det["confidence"]
+        bbox = {
+            "x": int(round(det["x1"])),
+            "y": int(round(det["y1"])),
+            "width": int(round(det["x2"] - det["x1"])),
+            "height": int(round(det["y2"] - det["y1"])),
+            "rotation_deg": 0.0,
+        }
+        probs = None
+    else:
+        feat = extract_patch_features(img_rgb)[None, :]
+        probs = predict_proba(model, feat)[0]
+        classes = [str(c) for c in model["classes"]]
+        best_idx = int(np.argmax(probs))
+        cls_name = classes[best_idx] if classes[best_idx] != "background" else "plane"
+        conf = float(probs[classes.index(cls_name)])
+        bbox = {"x": 0, "y": 0, "width": w, "height": h, "rotation_deg": 0.0}
+
+    ac_key = "helicopter_rotorcraft" if cls_name == "helicopter" else "commercial_narrow"
+    details = DOTA_AIRCRAFT_CLASSES[ac_key]
+    rem_conf = max(0.0, 1.0 - conf)
+    other_cls = "plane" if cls_name == "helicopter" else "helicopter"
+    other_key = "commercial_narrow" if other_cls == "plane" else "helicopter_rotorcraft"
+    results = [
+        {"name": f"DOTA {cls_name} — {details['label']}", "confidence": round(conf, 4)},
+        {"name": f"DOTA {other_cls} — {DOTA_AIRCRAFT_CLASSES[other_key]['label']}", "confidence": round(rem_conf, 4)},
+    ]
+
+    return {
+        "mode": "aircraft_target",
+        "dota_class": cls_name,
+        "detected_target": details["label"],
+        "subtype": details["subtype"],
+        "confidence": round(conf, 4),
+        "wing_sweep": details["wing_type"],
+        "estimated_wingspan": f"{details['typical_wingspan_m']} meters",
+        "estimated_length": f"{details['typical_length_m']} meters",
+        "aspect_ratio": details["aspect_ratio"],
+        "propulsion_config": details["engine_mount"],
+        "primary_mission": details["primary_mission"],
+        "top_predictions": results,
+        "bounding_box": bbox,
+    }
+
+
 def analyze_dota_scene(filename, force_mode=None):
     """
     Ingests aerial/satellite imagery and performs multi-task detection according to DOTA standards:
@@ -187,6 +371,16 @@ def analyze_dota_scene(filename, force_mode=None):
       B. An INDIVIDUAL AIRCRAFT target on runway/apron
       C. A FULL COMPOSITE SCENE with both Airport and sub-detected aircraft!
     """
+    if force_mode is None and os.path.isfile(filename):
+        try:
+            yolo_res = _analyze_real_image_with_yolo(filename)
+            if yolo_res is not None:
+                return yolo_res
+        except ImportError:
+            pass
+        if DEFAULT_MODEL_PATH.is_file():
+            return _analyze_real_image_with_model(filename, DEFAULT_MODEL_PATH)
+
     fn = filename.lower()
     
     # Check if this is an airport / airfield scene

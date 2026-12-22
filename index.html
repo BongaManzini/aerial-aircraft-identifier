@@ -1065,52 +1065,128 @@
       if (e.target.files.length) processUploadedFile(e.target.files[0]);
     }
 
-    function processUploadedFile(file) {
+    async function processUploadedFile(file) {
       const reader = new FileReader();
-      reader.onload = (event) => {
+      reader.onload = async (event) => {
+        const dataUrl = event.target.result;
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
           const canvas = document.getElementById("detectionCanvas");
           const ctx = canvas.getContext("2d");
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-          const fn = file.name.toLowerCase();
-          const isAirport = fn.includes("airport") || fn.includes("airfield") || fn.includes("runway") || fn.includes("tambo") || fn.includes("airbase");
+          document.getElementById("hudMode").innerText = "YOLO_DOTA // RUNNING_INFERENCE...";
+          document.getElementById("detectedTitle").innerText = `Analyzing ${file.name}...`;
+          document.getElementById("detectedSubtitle").innerText = "Running Ultralytics YOLO DOTA object detection on uploaded image.";
 
-          // Overlay bounding box
-          ctx.strokeStyle = isAirport ? "#f59e0b" : "#38bdf8";
-          ctx.lineWidth = 3;
-          ctx.strokeRect(60, 50, canvas.width - 120, canvas.height - 100);
+          try {
+            const resp = await fetch("/api/detect", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ image: dataUrl, filename: file.name, conf: 0.25 })
+            });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const data = await resp.json();
 
-          ctx.fillStyle = isAirport ? "#d97706" : "#0284c7";
-          ctx.fillRect(60, 24, 260, 26);
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "bold 12px monospace";
-          ctx.fillText(isAirport ? "DOTA DETECTED: AIRPORT COMPLEX" : "DOTA DETECTED: AIRCRAFT", 70, 42);
+            const sx = canvas.width / data.image_width;
+            const sy = canvas.height / data.image_height;
 
-          // Heuristic preset match
-          if (isAirport) {
-            loadPreset(fn.includes("military") ? "airport_military" : "airport_hub");
-          } else if (fn.includes("777") || fn.includes("wide")) {
-            loadPreset("airliner_wide");
-          } else if (fn.includes("c130") || fn.includes("cargo")) {
-            loadPreset("cargo_tactical");
-          } else if (fn.includes("c17")) {
-            loadPreset("cargo_strategic");
-          } else if (fn.includes("chopper") || fn.includes("helicopter")) {
-            loadPreset("helicopter");
-          } else if (fn.includes("drone") || fn.includes("uav")) {
-            loadPreset("uav");
-          } else if (fn.includes("cessna")) {
-            loadPreset("cessna");
-          } else if (fn.includes("jet") || fn.includes("fighter")) {
-            loadPreset("fighter");
-          } else {
-            loadPreset("airliner_narrow");
+            // Redraw clean image and overlay real YOLO boxes
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            const classColors = {
+              plane: "#38bdf8",
+              helicopter: "#f43f5e",
+              airport: "#f59e0b"
+            };
+
+            data.detections.forEach((det) => {
+              const color = classColors[det.class] || "#22c55e";
+              ctx.strokeStyle = color;
+              ctx.lineWidth = 2.2;
+
+              if (det.polygon && det.polygon.length === 4) {
+                ctx.beginPath();
+                ctx.moveTo(det.polygon[0][0] * sx, det.polygon[0][1] * sy);
+                for (let i = 1; i < 4; i++) {
+                  ctx.lineTo(det.polygon[i][0] * sx, det.polygon[i][1] * sy);
+                }
+                ctx.closePath();
+                ctx.stroke();
+              } else {
+                const bx = det.x1 * sx;
+                const by = det.y1 * sy;
+                const bw = (det.x2 - det.x1) * sx;
+                const bh = (det.y2 - det.y1) * sy;
+                ctx.strokeRect(bx, by, bw, bh);
+              }
+
+              const lx = det.x1 * sx;
+              const ly = Math.max(16, det.y1 * sy);
+              const label = `${det.class.toUpperCase()} ${(det.confidence * 100).toFixed(1)}%`;
+              ctx.font = "bold 11px monospace";
+              const tw = ctx.measureText(label).width + 10;
+              ctx.fillStyle = color;
+              ctx.fillRect(lx, ly - 16, tw, 16);
+              ctx.fillStyle = "#0f172a";
+              ctx.fillText(label, lx + 5, ly - 4);
+            });
+
+            // Update telemetry panel
+            const top = data.detections[0];
+            const counts = {};
+            data.detections.forEach(d => { counts[d.class] = (counts[d.class] || 0) + 1; });
+            const summaryStr = Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(", ") || "0 targets";
+
+            document.getElementById("hudMode").innerText = `${data.model.toUpperCase()} // LIVE_UPLOAD`;
+            document.getElementById("hudTargetCount").innerText = `TARGETS: ${summaryStr.toUpperCase()}`;
+            document.getElementById("hudInference").innerText = `INFERENCE: ${data.inference_ms}ms (${data.image_width}x${data.image_height})`;
+
+            if (top) {
+              document.getElementById("targetBadgeCategory").innerText = `DOTA: ${top.class}`;
+              document.getElementById("badgeConfidence").innerText = `${(top.confidence * 100).toFixed(1)}% Match`;
+              document.getElementById("detectedTitle").innerText = `Detected ${data.count} Aerial Target${data.count > 1 ? "s" : ""} (${top.class})`;
+              document.getElementById("detectedSubtitle").innerText = `Model: ${data.model} • Summary: ${summaryStr}`;
+            } else {
+              document.getElementById("targetBadgeCategory").innerText = "DOTA: NONE";
+              document.getElementById("badgeConfidence").innerText = "0.0% Match";
+              document.getElementById("detectedTitle").innerText = "No DOTA Aircraft Detected";
+              document.getElementById("detectedSubtitle").innerText = `Model: ${data.model} • Try an aerial/top-down aircraft image or lower threshold.`;
+            }
+
+            document.getElementById("predictionListTitle").innerText = "YOLO Detections:";
+            const predHtml = data.detections.slice(0, 8).map((d) => `
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="text-slate-200 font-medium">${d.class.toUpperCase()} [${Math.round(d.x1)}, ${Math.round(d.y1)}, ${Math.round(d.x2)}, ${Math.round(d.y2)}]</span>
+                  <span class="font-mono text-sky-400">${(d.confidence * 100).toFixed(1)}%</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-sky-500 rounded-full" style="width: ${Math.min(100, d.confidence * 100)}%"></div>
+                </div>
+              </div>
+            `).join("");
+            document.getElementById("topPredictions").innerHTML = predHtml || `<div class="text-slate-400">No bounding boxes above 25% confidence.</div>`;
+
+            document.getElementById("specsContainer").innerHTML = `
+              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                <div class="text-slate-400 text-[10px] uppercase">Engine</div>
+                <div class="text-slate-100 font-semibold mt-0.5">${data.model}</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                <div class="text-slate-400 text-[10px] uppercase">Resolution</div>
+                <div class="text-slate-100 font-semibold mt-0.5">${data.image_width} × ${data.image_height} px</div>
+              </div>
+            `;
+          } catch (err) {
+            document.getElementById("hudMode").innerText = "BACKEND_OFFLINE (START app.py)";
+            document.getElementById("detectedTitle").innerText = "Web Server Not Running";
+            document.getElementById("detectedSubtitle").innerText = "Run `.venv/bin/python app.py` inside Aerial-Aircraft-Identifier and open http://127.0.0.1:8000";
           }
         };
-        img.src = event.target.result;
+        img.src = dataUrl;
       };
       reader.readAsDataURL(file);
     }

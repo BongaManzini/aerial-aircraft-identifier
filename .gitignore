@@ -5,5 +5,7 @@ __pycache__/
 */.ipynb_checkpoints/
 .venv/
 venv/
+dota_yolo_export/
+samples/
 .DS_Store
 Thumbs.db
